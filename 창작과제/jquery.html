@@ -1,0 +1,825 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>운동 종목 수강신청</title>
+    <script src="https://code.jquery.com/jquery-4.1.0.min.js"></script>
+
+    <script>
+$(document).ready(function () {
+
+    // 수강바구니에 담긴 종목만 볼 것인지 확인하는 변수
+    let showBasketOnly = false;
+
+
+    // 드롭다운 메뉴
+    $('.outer-menu-item').on('mouseenter', function () {
+        $(this).children('.inner-menu').stop(true, true).show();
+    });
+
+    $('.outer-menu-item').on('mouseleave', function () {
+        $(this).children('.inner-menu').stop(true, true).hide();
+    });
+
+
+    // 검색 기능: 종목 번호 또는 이름 검색
+    $('#sport-search').on('input', function () {
+        filterSports();
+    });
+
+
+    // 종목 종류 선택 기능
+    $('#sport-type').on('change', function () {
+        filterSports();
+    });
+
+
+    // 드롭다운 및 사이드바의 종목 분류 링크
+    $('.menu-filter').on('click', function () {
+        let type = $(this).data('type');
+
+        $('#sport-type').val(type);
+
+        filterSports();
+    });
+
+
+    // 수강바구니 담기 및 취소 기능
+    $('.sport-card .basket-button').on('click', function () {
+
+        let button = $(this);
+        let count = Number($('#basket-count').text());
+
+        if (button.hasClass('added')) {
+
+            // 이미 담긴 종목이면 취소
+            button.removeClass('added');
+            button.text('수강바구니 담기');
+
+            $('#basket-count').text(Math.max(0, count - 1));
+
+        } else {
+
+            // 담기 버튼을 누르면 바구니에 추가
+            button.addClass('added');
+            button.text('담기 취소');
+
+            $('#basket-count').text(count + 1);
+        }
+
+        // 바구니 상태가 변경되면 화면 갱신
+        filterSports();
+    });
+
+
+    // 담긴 종목 보기 버튼
+    $('#show-basket').on('click', function () {
+
+        // 현재 상태를 반대로 변경
+        showBasketOnly = !showBasketOnly;
+
+        // 버튼 글자 변경
+        if (showBasketOnly) {
+            $(this).text('전체 종목 보기');
+        } else {
+            $(this).text('담긴 종목 보기');
+        }
+
+        // 변경된 조건으로 종목 목록 다시 표시
+        filterSports();
+    });
+
+
+    // 최종 수강신청 기능
+    $('#enroll-button').on('click', function () {
+
+        let count = Number($('#basket-count').text());
+
+        if (count === 0) {
+
+            alert('수강할 종목을 먼저 수강바구니에 담아 주세요.');
+
+        } else {
+
+            alert('수강신청이 완료되었습니다! 신청 종목: ' + count + '개');
+
+            // 확인 버튼을 누르면 페이지 초기화
+            location.reload();
+        }
+    });
+
+
+    // 검색 폼 제출 시 새로고침 방지
+    $('#search-form').on('submit', function (event) {
+        event.preventDefault();
+        filterSports();
+    });
+
+
+    // 종목 필터링 함수
+    function filterSports() {
+
+        let keyword = $('#sport-search').val().trim().toLowerCase();
+        let type = $('#sport-type').val();
+
+        let visibleCount = 0;
+
+        $('.sport-card').each(function () {
+
+            let card = $(this);
+
+            let number = String(card.data('number')).toLowerCase();
+            let name = String(card.data('name')).toLowerCase();
+
+            // 종목 종류 확인
+            let typeMatch = (
+                type === 'all' ||
+                card.data('type') === type
+            );
+
+            // 검색어 확인
+            let searchMatch = (
+                keyword === '' ||
+                number.indexOf(keyword) !== -1 ||
+                name.indexOf(keyword) !== -1
+            );
+
+            // 수강바구니에 담겼는지 확인
+            let basketMatch = (
+                !showBasketOnly ||
+                card.find('.basket-button').hasClass('added')
+            );
+
+
+            // 세 가지 조건을 모두 만족하는 종목만 표시
+            if (typeMatch && searchMatch && basketMatch) {
+
+                card.show();
+                visibleCount++;
+
+            } else {
+
+                card.hide();
+
+            }
+
+        });
+
+
+        // 표시할 종목이 없는 경우 안내 문구 표시
+        if (visibleCount === 0) {
+
+            if (showBasketOnly) {
+
+                $('#no-result').text(
+                    '수강바구니에 담긴 종목이 없습니다.'
+                );
+
+            } else {
+
+                $('#no-result').text(
+                    '검색 결과가 없습니다. 종목 번호나 이름을 다시 확인해 주세요.'
+                );
+
+            }
+
+            $('#no-result').show();
+
+        } else {
+
+            $('#no-result').hide();
+
+        }
+
+    }
+
+});
+    </script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: '맑은 고딕', 'Malgun Gothic', sans-serif;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        li {
+            list-style: none;
+        }
+
+        body {
+            width: 960px;
+            max-width: 100%;
+            margin: 0 auto;
+            background: #e6e6e6;
+        }
+
+        #page-wrapper {
+            background: white;
+            margin: 40px 0;
+            padding: 10px 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 6px rgba(100, 100, 100, 0.3);
+        }
+
+        .pull-left {
+            float: left;
+        }
+
+        .pull-right {
+            float: right;
+        }
+
+        #main-header {
+            padding: 40px 50px;
+        }
+
+        .master-title {
+            font-size: 30px;
+            color: #181818;
+        }
+
+        .master-description {
+            margin-top: 8px;
+            font-size: 15px;
+            font-weight: 500;
+            color: #383838;
+        }
+
+        #main-navigation {
+            border-top: 1px solid #c8c8c8;
+            border-bottom: 1px solid #c8c8c8;
+            margin-bottom: 20px;
+            min-height: 40px;
+            overflow: visible;
+        }
+
+        .outer-menu {
+            overflow: visible;
+        }
+
+        .outer-menu-item {
+            float: left;
+            position: relative;
+        }
+
+        .outer-menu-item:hover {
+            background: black;
+            color: white;
+        }
+
+        .menu-title {
+            display: block;
+            height: 40px;
+            line-height: 30px;
+            text-align: center;
+            padding: 5px 20px;
+            cursor: pointer;
+        }
+
+        .inner-menu {
+            display: none;
+            position: absolute;
+            top: 40px;
+            left: 0;
+            min-width: 130px;
+            background: white;
+            color: black;
+            box-shadow: 0 2px 6px rgba(5, 5, 5, 0.25);
+            z-index: 1000;
+            text-align: center;
+        }
+
+        .inner-menu-item > a {
+            display: block;
+            padding: 8px 10px;
+            white-space: nowrap;
+        }
+
+        .inner-menu-item > a:hover {
+            background: black;
+            color: white;
+        }
+
+        .search-bar {
+            height: 40px;
+            padding: 7px 0;
+        }
+
+        .input-search {
+            display: block;
+            float: left;
+            background: #fff;
+            border: 1px solid #ccc;
+            border-radius: 15px 0 0 15px;
+            width: 120px;
+            height: 26px;
+            padding: 0 0 0 10px;
+            font-size: 12px;
+        }
+
+        .input-search-submit {
+            display: block;
+            float: left;
+            width: 50px;
+            height: 26px;
+            border-radius: 0 15px 15px 0;
+            border: 1px solid #ccc;
+            margin-left: -1px;
+            cursor: pointer;
+        }
+
+        #content {
+            overflow: hidden;
+        }
+
+        #main-section {
+            float: left;
+            width: 710px;
+        }
+
+        #main-aside {
+            float: right;
+            width: 200px;
+        }
+
+        article {
+            padding: 0 10px 20px 10px;
+            border-bottom: 1px solid #c8c8c8;
+        }
+
+        .article-header {
+            padding: 20px 0;
+        }
+
+        .article-title {
+            font-size: 25px;
+            font-weight: 500;
+            padding-bottom: 10px;
+        }
+
+        .article-date {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .article-body {
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .guide-box {
+            background: #f5f7fa;
+            border: 1px solid #dce2e8;
+            border-radius: 5px;
+            padding: 14px;
+            margin-bottom: 18px;
+        }
+
+        .guide-box p {
+            margin: 4px 0;
+        }
+
+        .filter-area {
+            margin: 12px 0 18px;
+        }
+
+        .filter-area label {
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        #sport-type {
+            padding: 7px 10px;
+            border: 1px solid #bbb;
+            border-radius: 4px;
+            background: white;
+        }
+
+        .sport-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .sport-card {
+            border: 1px solid #d5d5d5;
+            border-radius: 6px;
+            padding: 13px;
+            background: #fff;
+        }
+
+        .sport-card h3 {
+            font-size: 17px;
+            margin-bottom: 5px;
+        }
+
+        .sport-card p {
+            color: #555;
+            font-size: 13px;
+            margin-bottom: 9px;
+        }
+
+        .sport-number {
+            color: #777;
+            font-size: 12px;
+        }
+
+        .basket-button {
+            border: 0;
+            border-radius: 4px;
+            padding: 7px 12px;
+            background: #333;
+            color: white;
+            cursor: pointer;
+        }
+
+        .basket-button:hover {
+            background: #555;
+        }
+
+        #no-result {
+            display: none;
+            padding: 18px;
+            color: #777;
+        }
+
+        .aside-list {
+            padding: 10px 0 30px 0;
+        }
+
+        .aside-list > h3 {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .aside-list li {
+            margin: 7px 0 7px 8px;
+            font-size: 13px;
+            color: #6c6c6c;
+        }
+
+        .basket-count {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 7px 10px;
+            border-radius: 4px;
+            background: #f0f0f0;
+            font-weight: bold;
+        }
+
+        #main-footer {
+            padding: 20px 10px 10px;
+            font-size: 13px;
+            color: #666;
+            clear: both;
+        }
+
+        @media (max-width: 700px) {
+            #main-header {
+                padding: 25px 10px;
+            }
+
+            #main-section,
+            #main-aside {
+                float: none;
+                width: 100%;
+            }
+
+            .sport-list {
+                grid-template-columns: 1fr;
+            }
+
+            .pull-right {
+                float: none;
+                clear: both;
+            }
+
+            .search-bar {
+                padding-left: 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div id="page-wrapper">
+
+    <header id="main-header">
+        <hgroup>
+            <h1 class="master-title">운동 종목 수강신청</h1>
+            <h2 class="master-description">
+                나에게 맞는 스포츠를 선택하고 수강바구니에 담아 보세요!
+            </h2>
+        </hgroup>
+    </header>
+
+    <nav id="main-navigation">
+
+        <div class="pull-left">
+            <ul class="outer-menu">
+
+                <li class="outer-menu-item">
+                    <span class="menu-title">종목 안내</span>
+                    <ul class="inner-menu">
+                        <li class="inner-menu-item">
+                            <a href="#sport-list">전체 종목</a>
+                        </li>
+                        <li class="inner-menu-item">
+                            <a href="#sport-list" class="menu-filter" data-type="summer">
+                                하계 스포츠
+                            </a>
+                        </li>
+                        <li class="inner-menu-item">
+                            <a href="#sport-list" class="menu-filter" data-type="winter">
+                                동계 스포츠
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <li class="outer-menu-item">
+                    <span class="menu-title">수강 신청</span>
+                    <ul class="inner-menu">
+                        <li class="inner-menu-item">
+                            <a href="#sport-list">종목 선택하기</a>
+                        </li>
+                    </ul>
+                </li>
+
+                <li class="outer-menu-item">
+                    <span class="menu-title">이용 안내</span>
+                    <ul class="inner-menu">
+                        <li class="inner-menu-item">
+                            <a href="#guide">신청 방법</a>
+                        </li>
+                        <li class="inner-menu-item">
+                            <a href="#guide">종목 분류</a>
+                        </li>
+                    </ul>
+                </li>
+
+            </ul>
+        </div>
+
+        <div class="pull-right">
+            <div class="search-bar">
+                <form id="search-form">
+                    <input type="text"
+                           class="input-search"
+                           id="sport-search"
+                           placeholder="번호/종목명">
+
+                    <input type="submit"
+                           class="input-search-submit"
+                           value="검색">
+                </form>
+            </div>
+        </div>
+
+    </nav>
+
+    <div id="content">
+
+        <section id="main-section">
+
+            <article id="guide">
+                <div class="article-header">
+                    <h1 class="article-title">원하는 운동 종목을 찾아보세요</h1>
+                    <p class="article-date">스포츠 수강신청 안내</p>
+                </div>
+
+                <div class="article-body">
+
+                    <div class="guide-box">
+                        <p><strong>이용 대상:</strong> 어떤 운동을 수강할지 고민하는 학생</p>
+                        <p><strong>이용 방법:</strong> 종목을 검색하거나 종류를 선택한 뒤, 수강바구니 버튼을 누르세요.</p>
+                    </div>
+
+                    <div class="filter-area">
+                        <label for="sport-type">종목 종류 선택</label>
+
+                        <select id="sport-type">
+                            <option value="all">전체 스포츠</option>
+                            <option value="summer">하계 스포츠</option>
+                            <option value="winter">동계 스포츠</option>
+                        </select>
+                    </div>
+
+                </div>
+            </article>
+
+            <article id="sport-list">
+
+                <div class="article-header">
+                    <h1 class="article-title">개설 운동 종목</h1>
+                    <p class="article-date">
+                        종목 번호와 이름을 확인하고 선택하세요.
+                    </p>
+                </div>
+
+                <div class="article-body">
+
+                    <div class="sport-list">
+
+                        <div class="sport-card"
+                             data-type="summer"
+                             data-number="101"
+                             data-name="수영">
+
+                            <span class="sport-number">종목 번호 101 · 하계 스포츠</span>
+                            <h3>수영</h3>
+                            <p>물속에서 전신을 움직이는 기초 체력 운동</p>
+                            <button class="basket-button" type="button">
+                                수강바구니 담기
+                            </button>
+                        </div>
+
+                        <div class="sport-card"
+                             data-type="summer"
+                             data-number="102"
+                             data-name="테니스">
+
+                            <span class="sport-number">종목 번호 102 · 하계 스포츠</span>
+                            <h3>테니스</h3>
+                            <p>라켓을 이용해 공을 주고받는 스포츠</p>
+                            <button class="basket-button" type="button">
+                                수강바구니 담기
+                            </button>
+                        </div>
+
+                        <div class="sport-card"
+                             data-type="summer"
+                             data-number="103"
+                             data-name="축구">
+
+                            <span class="sport-number">종목 번호 103 · 하계 스포츠</span>
+                            <h3>축구</h3>
+                            <p>팀원과 협력해 골을 넣는 구기 종목</p>
+                            <button class="basket-button" type="button">
+                                수강바구니 담기
+                            </button>
+                        </div>
+
+                        <div class="sport-card"
+                             data-type="summer"
+                             data-number="104"
+                             data-name="농구">
+
+                            <span class="sport-number">종목 번호 104 · 하계 스포츠</span>
+                            <h3>농구</h3>
+                            <p>드리블과 슛을 배우는 팀 스포츠</p>
+                            <button class="basket-button" type="button">
+                                수강바구니 담기
+                            </button>
+                        </div>
+
+                        <div class="sport-card"
+                             data-type="winter"
+                             data-number="201"
+                             data-name="쇼트트랙">
+
+                            <span class="sport-number">종목 번호 201 · 동계 스포츠</span>
+                            <h3>쇼트트랙</h3>
+                            <p>빙판 위에서 빠른 속도로 코너를 돌며 겨루는 스피드 스케이팅 종목</p>
+                            <button class="basket-button" type="button">
+                                수강바구니 담기
+                            </button>
+                        </div>
+
+                        <div class="sport-card"
+                             data-type="winter"
+                             data-number="202"
+                             data-name="스노보드">
+
+                            <span class="sport-number">종목 번호 202 · 동계 스포츠</span>
+                            <h3>스노보드</h3>
+                            <p>보드 위에서 균형을 잡으며 활강하는 스포츠</p>
+                            <button class="basket-button" type="button">
+                                수강바구니 담기
+                            </button>
+                        </div>
+
+                        <div class="sport-card"
+                             data-type="winter"
+                             data-number="203"
+                             data-name="아이스하키">
+
+                            <span class="sport-number">종목 번호 203 · 동계 스포츠</span>
+                            <h3>아이스하키</h3>
+                            <p>빙판 위에서 스틱으로 퍽을 다루는 팀 스포츠</p>
+                            <button class="basket-button" type="button">
+                                수강바구니 담기
+                            </button>
+                        </div>
+
+                        <div class="sport-card"
+                             data-type="winter"
+                             data-number="204"
+                             data-name="피겨스케이팅">
+
+                            <span class="sport-number">종목 번호 204 · 동계 스포츠</span>
+                            <h3>피겨스케이팅</h3>
+                            <p>음악에 맞춰 빙판 위에서 동작을 표현하는 운동</p>
+                            <button class="basket-button" type="button">
+                                수강바구니 담기
+                            </button>
+                        </div>
+
+                    </div>
+
+                    <p id="no-result">
+                        검색 결과가 없습니다.
+                    </p>
+
+                </div>
+            </article>
+
+        </section>
+
+        <aside id="main-aside">
+
+            <div class="aside-list">
+                <h3>종목 카테고리</h3>
+
+                <ul>
+                    <li>
+                        <a href="#sport-list" class="menu-filter" data-type="all">
+                            전체 종목
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#sport-list" class="menu-filter" data-type="summer">
+                            하계 스포츠
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#sport-list" class="menu-filter" data-type="winter">
+                            동계 스포츠
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="aside-list" id="basket">
+                <h3>나의 수강바구니</h3>
+
+                <p>선택한 종목 수</p>
+
+                <div class="basket-count">
+                    담긴 종목: <span id="basket-count">0</span>개
+                </div>
+
+                <p style="font-size:12px; color:#777; margin-top:8px;">
+                    담은 종목은 버튼을 다시 눌러 취소할 수 있습니다.
+                </p>
+
+                <!-- 담긴 종목만 화면에 표시하는 버튼 -->
+                <button type="button"
+                        id="show-basket"
+                        class="basket-button"
+                        style="margin-top:10px;">
+                    담긴 종목 보기
+                </button>
+
+                <br>
+
+                <button type="button"
+                        id="enroll-button"
+                        class="basket-button"
+                        style="margin-top:10px;">
+                    수강신청 완료
+                </button>
+            </div>
+
+            <div class="aside-list">
+                <h3>신청 순서</h3>
+
+                <ul>
+                    <li>1. 종목 검색</li>
+                    <li>2. 종류별 분류</li>
+                    <li>3. 바구니 담기</li>
+                    <li>4. 수강신청 완료</li>
+                </ul>
+            </div>
+
+        </aside>
+
+    </div>
+
+    <footer id="main-footer">
+        <a href="#main-header">운동 종목 수강신청 페이지</a>
+    </footer>
+
+</div>
+</body>
+</html>
